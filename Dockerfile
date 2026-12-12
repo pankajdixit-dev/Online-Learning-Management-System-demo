@@ -20,6 +20,7 @@ RUN rm -f /etc/apt/sources.list.d/* \
 # Configure PHP for production & upload limits
 RUN { \
         echo "variables_order = \"EGPCS\""; \
+        echo "log_errors = On"; \
         echo "upload_max_filesize = 64M"; \
         echo "post_max_size = 64M"; \
         echo "memory_limit = 256M"; \

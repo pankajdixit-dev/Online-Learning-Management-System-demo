@@ -94,6 +94,7 @@ class CI_DB_d1_driver extends CI_DB {
 				'message' => 'Missing Cloudflare D1 credentials (CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_API_TOKEN).'
 			);
 			log_message('error', $this->_last_error['message']);
+			error_log('[D1] '.$this->_last_error['message']);
 			return FALSE;
 		}
 
@@ -124,20 +125,25 @@ class CI_DB_d1_driver extends CI_DB {
 	 */
 	protected function _resolve_setting($configured, $env_name, $fallback = '')
 	{
-		if (is_string($configured) && trim($configured) !== '')
+		if (is_string($configured) && trim($configured, " \t\n\r\0\x0B\"'") !== '')
 		{
-			return trim($configured);
+			return trim($configured, " \t\n\r\0\x0B\"'");
 		}
 
 		$env_val = getenv($env_name);
-		if ($env_val !== FALSE && trim($env_val) !== '')
+		if ($env_val !== FALSE && trim($env_val, " \t\n\r\0\x0B\"'") !== '')
 		{
-			return trim($env_val);
+			return trim($env_val, " \t\n\r\0\x0B\"'");
 		}
 
-		if (isset($_SERVER[$env_name]) && trim($_SERVER[$env_name]) !== '')
+		if (isset($_ENV[$env_name]) && trim($_ENV[$env_name], " \t\n\r\0\x0B\"'") !== '')
 		{
-			return trim($_SERVER[$env_name]);
+			return trim($_ENV[$env_name], " \t\n\r\0\x0B\"'");
+		}
+
+		if (isset($_SERVER[$env_name]) && trim($_SERVER[$env_name], " \t\n\r\0\x0B\"'") !== '')
+		{
+			return trim($_SERVER[$env_name], " \t\n\r\0\x0B\"'");
 		}
 
 		if (is_string($fallback) && trim($fallback) !== '' && trim($fallback) !== 'localhost')
@@ -214,7 +220,8 @@ class CI_DB_d1_driver extends CI_DB {
 			CURLOPT_TIMEOUT        => 30,
 			CURLOPT_HTTPHEADER     => array(
 				'Authorization: Bearer '.$this->conn_id->api_token,
-				'Content-Type: application/json'
+				'Content-Type: application/json',
+				'User-Agent: OLMS-CodeIgniter-D1/1.0'
 			)
 		));
 
@@ -225,6 +232,7 @@ class CI_DB_d1_driver extends CI_DB {
 				'code'    => curl_errno($this->conn_id->ch),
 				'message' => 'Cloudflare D1 cURL error: '.curl_error($this->conn_id->ch)
 			);
+			error_log('[D1] '.$this->_last_error['message']);
 			return FALSE;
 		}
 
@@ -243,6 +251,7 @@ class CI_DB_d1_driver extends CI_DB {
 			}
 
 			$this->_last_error = array('code' => $err_code, 'message' => $err_msg);
+			error_log('[D1] Query error ('.$err_code.'): '.$err_msg);
 			return FALSE;
 		}
 

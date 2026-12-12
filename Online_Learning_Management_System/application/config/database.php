@@ -109,10 +109,15 @@ $query_builder = TRUE;
 
 $cf_env = function ($key, $default = '') {
 	$val = getenv($key);
-	if ($val !== FALSE && $val !== '') {
-		return $val;
+	if ($val !== FALSE && trim($val, " \t\n\r\0\x0B\"'") !== '') {
+		return trim($val, " \t\n\r\0\x0B\"'");
 	}
-	return isset($_SERVER[$key]) && $_SERVER[$key] !== '' ? $_SERVER[$key] : $default;
+	if (isset($_ENV[$key]) && trim($_ENV[$key], " \t\n\r\0\x0B\"'") !== '') {
+		return trim($_ENV[$key], " \t\n\r\0\x0B\"'");
+	}
+	return isset($_SERVER[$key]) && trim($_SERVER[$key], " \t\n\r\0\x0B\"'") !== ''
+		? trim($_SERVER[$key], " \t\n\r\0\x0B\"'")
+		: $default;
 };
 
 $db['default'] = array(
