@@ -1,0 +1,6 @@
+.git
+.env
+*.log
+Online_Learning_Management_System/.env
+Online_Learning_Management_System/db/dblms.sql
+Online_Learning_Management_System/update_pack

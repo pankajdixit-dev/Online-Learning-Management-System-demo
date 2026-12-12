@@ -1,0 +1,51 @@
+FROM php:7.4-apache
+
+# Install system dependencies and PHP extensions required by CodeIgniter & LMS
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpng-dev \
+        libjpeg-dev \
+        libfreetype6-dev \
+        libzip-dev \
+        libonig-dev \
+        unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" gd zip mbstring mysqli \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configure PHP for production & upload limits
+RUN { \
+        echo "variables_order = \"EGPCS\""; \
+        echo "upload_max_filesize = 64M"; \
+        echo "post_max_size = 64M"; \
+        echo "memory_limit = 256M"; \
+        echo "max_execution_time = 120"; \
+    } > /usr/local/etc/php/conf.d/olms.ini
+
+# Configure Apache VirtualHost with AllowOverride All for CodeIgniter .htaccess
+COPY docker/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
+
+WORKDIR /var/www/html
+
+# Copy application source into Apache document root
+COPY Online_Learning_Management_System/ /var/www/html/
+
+# Ensure writable directories for uploads, logs, cache, sessions, and language JSON
+RUN mkdir -p /var/www/html/uploads \
+        /var/www/html/application/logs \
+        /var/www/html/application/cache \
+        /var/www/html/ci_sessions \
+    && chown -R www-data:www-data /var/www/html/uploads \
+        /var/www/html/application/logs \
+        /var/www/html/application/cache \
+        /var/www/html/application/language \
+        /var/www/html/ci_sessions
+
+ENV CI_ENV=production
+
+EXPOSE 10000
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["apache2-foreground"]

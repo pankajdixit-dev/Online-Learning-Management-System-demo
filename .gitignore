@@ -1,0 +1,7 @@
+.env
+Online_Learning_Management_System/.env
+Online_Learning_Management_System/application/logs/*.php
+Online_Learning_Management_System/ci_sessions/ci_session*
+*.log
+.DS_Store
+Online_Learning_Management_System/.DS_Store

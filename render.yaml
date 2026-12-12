@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: online-learning-management-system
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: CI_ENV
+        value: production
+      - key: CF_ACCOUNT_ID
+        value: 32cbc60d58af68dc6887fa102e910269
+      - key: CF_D1_DATABASE_ID
+        value: 14e4c333-6f1d-4843-ab90-44db9c77bbf1
+      - key: CF_API_TOKEN
+        sync: false
+      - key: APP_ENCRYPTION_KEY
+        generateValue: true
