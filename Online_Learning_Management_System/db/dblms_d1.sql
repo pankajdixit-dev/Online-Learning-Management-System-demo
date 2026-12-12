@@ -963,4 +963,4 @@ INSERT OR IGNORE INTO "settings" ("id", "key", "value") VALUES
 (31, 'student_email_verification', 'disable');
 
 INSERT OR IGNORE INTO "users" ("id", "first_name", "last_name", "email", "password", "social_links", "biography", "role_id", "date_added", "last_modified", "watch_history", "wishlist", "title", "paypal_keys", "stripe_keys", "verification_code", "status") VALUES
-(1, 'admin', 'admin', 'admin', 'admin123', '{"facebook":"","twitter":"","linkedin":""}', NULL, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1);
+(1, 'admin', 'admin', 'admin', 'f865b53623b121fd34ee5426c792e5c33af8c227', '{"facebook":"","twitter":"","linkedin":""}', NULL, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1);

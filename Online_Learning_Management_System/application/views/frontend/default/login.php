@@ -34,8 +34,8 @@
                           <div class="content-box">
                               <div class="basic-group">
                                   <div class="form-group">
-                                      <label for="login-email"><span class="input-field-icon"><i class="fas fa-envelope"></i></span> <?php echo get_phrase('email'); ?>:</label>
-                                      <input type="email" class="form-control" name = "email" id="login-email" placeholder="<?php echo get_phrase('email'); ?>" value="" required>
+                                      <label for="login-email"><span class="input-field-icon"><i class="fas fa-user"></i></span> Username / <?php echo get_phrase('email'); ?>:</label>
+                                      <input type="text" class="form-control" name = "email" id="login-email" placeholder="Username or <?php echo get_phrase('email'); ?>" value="" required>
                                   </div>
                                   <div class="form-group">
                                       <label for="login-password"><span class="input-field-icon"><i class="fas fa-lock"></i></span> <?php echo get_phrase('password'); ?>:</label>
