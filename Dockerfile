@@ -1,7 +1,11 @@
 FROM php:7.4-apache
 
 # Install system dependencies and PHP extensions required by CodeIgniter & LMS
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Use archive.debian.org because Debian Bullseye (php:7.4-apache) moved EOL packages there
+RUN rm -f /etc/apt/sources.list.d/* \
+    && printf "deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\n" > /etc/apt/sources.list \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
+    && apt-get install -y --no-install-recommends \
         libpng-dev \
         libjpeg-dev \
         libfreetype6-dev \
