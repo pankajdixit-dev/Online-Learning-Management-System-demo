@@ -1,8 +1,8 @@
 <?php
-    $system_name = $this->db->get_where('settings' , array('key'=>'system_name'))->row()->value;
-    $system_title = $this->db->get_where('settings' , array('key'=>'system_title'))->row()->value;
+    $system_name = get_settings('system_name');
+    $system_title = get_settings('system_title');
     $user_details = $this->user_model->get_all_user($this->session->userdata('user_id'))->row_array();
-    $text_align     = $this->db->get_where('settings', array('key' => 'text_align'))->row()->value;
+    $text_align     = get_settings('text_align');
     $logged_in_user_role = strtolower($this->session->userdata('role'));
 ?>
 <!DOCTYPE html>

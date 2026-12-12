@@ -69,7 +69,7 @@
     </div>
 </a>
 <div class="app-search">
-    <h4 style="color: #fff; float: left;"> <?php echo $this->db->get_where('settings' , array('key'=>'system_name'))->row()->value; ?></h4>
+    <h4 style="color: #fff; float: left;"> <?php echo get_settings('system_name'); ?></h4>
     <a href="<?php echo site_url('home'); ?>" target="" class="btn btn-outline-light ml-3"><?php echo get_phrase('visit_website'); ?></a>
 </div>
 </div>

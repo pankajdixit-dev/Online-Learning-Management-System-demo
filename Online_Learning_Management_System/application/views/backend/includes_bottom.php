@@ -35,7 +35,9 @@
 <script src="<?php echo site_url('assets/backend/js/custom.js');?>"></script>
 
 <!-- Dashboard chart's data is coming from this file -->
+<?php if (isset($page_name) && $page_name == 'dashboard'): ?>
 <?php include 'admin/dashboard-chart.php'; ?>
+<?php endif; ?>
 
 <script type="text/javascript">
   $(document).ready(function() {
