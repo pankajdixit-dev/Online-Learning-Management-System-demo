@@ -13,11 +13,11 @@ RUN rm -f /etc/apt/sources.list.d/* \
         libonig-dev \
         unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" gd zip mbstring mysqli \
+    && docker-php-ext-install -j"$(nproc)" gd zip mbstring mysqli opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
-# Configure PHP for production & upload limits
+# Configure PHP for production, OPcache, & upload limits
 RUN { \
         echo "variables_order = \"EGPCS\""; \
         echo "log_errors = On"; \
@@ -25,6 +25,10 @@ RUN { \
         echo "post_max_size = 64M"; \
         echo "memory_limit = 256M"; \
         echo "max_execution_time = 120"; \
+        echo "opcache.enable = 1"; \
+        echo "opcache.memory_consumption = 128"; \
+        echo "opcache.max_accelerated_files = 4000"; \
+        echo "opcache.validate_timestamps = 0"; \
     } > /usr/local/etc/php/conf.d/olms.ini
 
 # Configure Apache VirtualHost with AllowOverride All for CodeIgniter .htaccess

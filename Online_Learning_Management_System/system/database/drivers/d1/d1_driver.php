@@ -65,6 +65,13 @@ class CI_DB_d1_driver extends CI_DB {
 	 */
 	protected $_last_error = array('code' => 0, 'message' => '');
 
+	/**
+	 * Per-request SELECT query memoization cache
+	 *
+	 * @var	array
+	 */
+	protected $_query_cache = array();
+
 	// --------------------------------------------------------------------
 
 	/**
@@ -190,6 +197,17 @@ class CI_DB_d1_driver extends CI_DB {
 	protected function _execute($sql)
 	{
 		$this->_last_error = array('code' => 0, 'message' => '');
+		$is_write = $this->is_write_type($sql);
+
+		if ( ! $is_write && stripos($sql, 'RANDOM()') === FALSE && isset($this->_query_cache[$sql]))
+		{
+			$cached = $this->_query_cache[$sql];
+			$result = new stdClass();
+			$result->rows = $cached->rows;
+			$result->columns = $cached->columns;
+			$result->index = 0;
+			return $result;
+		}
 
 		if ( ! is_object($this->conn_id) || empty($this->conn_id->ch))
 		{
@@ -219,6 +237,7 @@ class CI_DB_d1_driver extends CI_DB {
 			CURLOPT_RETURNTRANSFER => TRUE,
 			CURLOPT_CONNECTTIMEOUT => 10,
 			CURLOPT_TIMEOUT        => 30,
+			CURLOPT_TCP_KEEPALIVE  => 1,
 			CURLOPT_HTTPHEADER     => array(
 				'Authorization: Bearer '.$this->conn_id->api_token,
 				'Content-Type: application/json',
@@ -274,8 +293,19 @@ class CI_DB_d1_driver extends CI_DB {
 			$this->_last_insert_id = (int) $res0['meta']['last_row_id'];
 		}
 
-		if ($this->is_write_type($sql))
+		if ($is_write)
 		{
+			$this->_query_cache = array();
+			if (defined('APPPATH'))
+			{
+				foreach (array('settings', 'frontend_settings', 'currency') as $tbl)
+				{
+					if (stripos($sql, $tbl) !== FALSE)
+					{
+						@unlink(APPPATH.'cache/d1_cache_'.$tbl.'.json');
+					}
+				}
+			}
 			return TRUE;
 		}
 
@@ -284,6 +314,14 @@ class CI_DB_d1_driver extends CI_DB {
 		$result->rows = $rows;
 		$result->columns = ! empty($rows) ? array_keys($rows[0]) : array();
 		$result->index = 0;
+
+		if (stripos($sql, 'RANDOM()') === FALSE)
+		{
+			$cached = new stdClass();
+			$cached->rows = $rows;
+			$cached->columns = $result->columns;
+			$this->_query_cache[$sql] = $cached;
+		}
 
 		return $result;
 	}

@@ -13,30 +13,79 @@
  * @filesource
  */
 
+if (! function_exists('_olms_cached_kv')) {
+  function _olms_cached_kv($table, $key, $ttl = 120) {
+    static $mem_cache = array();
+
+    if (! isset($mem_cache[$table])) {
+      $cache_file = APPPATH.'cache/d1_cache_'.$table.'.json';
+      if (is_file($cache_file) && (time() - filemtime($cache_file)) < $ttl) {
+        $raw = @file_get_contents($cache_file);
+        $decoded = $raw !== FALSE ? json_decode($raw, true) : NULL;
+        if (is_array($decoded)) {
+          $mem_cache[$table] = $decoded;
+        }
+      }
+    }
+
+    if (! isset($mem_cache[$table])) {
+      $CI =& get_instance();
+      $CI->load->database();
+      $rows = $CI->db->get($table)->result_array();
+      $map = array();
+      foreach ($rows as $row) {
+        if (isset($row['key'])) {
+          $map[$row['key']] = isset($row['value']) ? $row['value'] : NULL;
+        }
+      }
+      $mem_cache[$table] = $map;
+      @file_put_contents(APPPATH.'cache/d1_cache_'.$table.'.json', json_encode($map), LOCK_EX);
+    }
+
+    return array_key_exists($key, $mem_cache[$table]) ? $mem_cache[$table][$key] : NULL;
+  }
+}
+
+if (! function_exists('_olms_currency_symbol')) {
+  function _olms_currency_symbol($currency_code) {
+    static $sym_cache = array();
+    if (isset($sym_cache[$currency_code])) {
+      return $sym_cache[$currency_code];
+    }
+
+    $cache_file = APPPATH.'cache/d1_cache_currency.json';
+    if (empty($sym_cache) && is_file($cache_file) && (time() - filemtime($cache_file)) < 300) {
+      $decoded = json_decode((string) @file_get_contents($cache_file), true);
+      if (is_array($decoded)) {
+        $sym_cache = $decoded;
+        if (isset($sym_cache[$currency_code])) {
+          return $sym_cache[$currency_code];
+        }
+      }
+    }
+
+    $CI =& get_instance();
+    $CI->load->database();
+    $row = $CI->db->get_where('currency', array('code' => $currency_code))->row();
+    $symbol = $row ? $row->symbol : '$';
+    $sym_cache[$currency_code] = $symbol;
+    @file_put_contents($cache_file, json_encode($sym_cache), LOCK_EX);
+    return $symbol;
+  }
+}
+
 if (! function_exists('get_settings')) {
   function get_settings($key = '') {
-    $CI	=&	get_instance();
-    $CI->load->database();
-
-    $CI->db->where('key', $key);
-    $result = $CI->db->get('settings')->row()->value;
-    return $result;
+    return _olms_cached_kv('settings', $key);
   }
 }
 
 if (! function_exists('currency')) {
   function currency($price = "") {
-    $CI	=&	get_instance();
-    $CI->load->database();
 		if ($price != "") {
-			$CI->db->where('key', 'system_currency');
-			$currency_code = $CI->db->get('settings')->row()->value;
-
-			$CI->db->where('code', $currency_code);
-			$symbol = $CI->db->get('currency')->row()->symbol;
-
-			$CI->db->where('key', 'currency_position');
-			$position = $CI->db->get('settings')->row()->value;
+			$currency_code = get_settings('system_currency');
+			$symbol = _olms_currency_symbol($currency_code);
+			$position = get_settings('currency_position');
 
 			if ($position == 'right') {
 				return $price.$symbol;
@@ -53,30 +102,19 @@ if (! function_exists('currency')) {
 
 if (! function_exists('currency_code_and_symbol')) {
   function currency_code_and_symbol($type = "") {
-    $CI	=&	get_instance();
-    $CI->load->database();
-		$CI->db->where('key', 'system_currency');
-		$currency_code = $CI->db->get('settings')->row()->value;
-
-		$CI->db->where('code', $currency_code);
-		$symbol = $CI->db->get('currency')->row()->symbol;
+		$currency_code = get_settings('system_currency');
+		$symbol = _olms_currency_symbol($currency_code);
 		if ($type == "") {
 			return $symbol;
 		}else {
 			return $currency_code;
 		}
-
   }
 }
 
 if (! function_exists('get_frontend_settings')) {
   function get_frontend_settings($key = '') {
-    $CI	=&	get_instance();
-    $CI->load->database();
-
-    $CI->db->where('key', $key);
-    $result = $CI->db->get('frontend_settings')->row()->value;
-    return $result;
+    return _olms_cached_kv('frontend_settings', $key);
   }
 }
 

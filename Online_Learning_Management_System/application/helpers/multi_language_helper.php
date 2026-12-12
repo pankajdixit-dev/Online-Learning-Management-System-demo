@@ -18,17 +18,19 @@
 if ( ! function_exists('get_phrase'))
 {
 	function get_phrase($phrase = '') {
-		$CI	=&	get_instance();
-		$CI->load->database();
-		$language_code = $CI->db->get_where('settings' , array('key' => 'language'))->row()->value;
+		static $lang_cache = array();
+		$language_code = get_settings('language');
 		$key = strtolower(preg_replace('/\s+/', '_', $phrase));
 
-		$langArray = openJSONFile($language_code);
-		if (array_key_exists($key, $langArray)) {
-		} else {
+		if (! isset($lang_cache[$language_code])) {
+			$lang_cache[$language_code] = openJSONFile($language_code);
+		}
+		$langArray =& $lang_cache[$language_code];
+
+		if (! array_key_exists($key, $langArray)) {
 			$langArray[$key] = ucfirst(str_replace('_', ' ', $key));
 			$jsonData = json_encode($langArray, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-			file_put_contents(APPPATH.'language/'.$language_code.'.json', stripslashes($jsonData));
+			@file_put_contents(APPPATH.'language/'.$language_code.'.json', stripslashes($jsonData));
 		}
 
 		return ucwords($langArray[$key]);
