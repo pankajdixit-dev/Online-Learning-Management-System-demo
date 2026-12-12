@@ -95,6 +95,7 @@ class CI_DB_d1_driver extends CI_DB {
 			);
 			log_message('error', $this->_last_error['message']);
 			error_log('[D1] '.$this->_last_error['message']);
+			show_error('Cloudflare D1 is not configured: CF_API_TOKEN (or account/database ID) is missing in server environment variables.', 500, 'Database Configuration Error');
 			return FALSE;
 		}
 
@@ -233,6 +234,7 @@ class CI_DB_d1_driver extends CI_DB {
 				'message' => 'Cloudflare D1 cURL error: '.curl_error($this->conn_id->ch)
 			);
 			error_log('[D1] '.$this->_last_error['message']);
+			show_error('Cloudflare D1 connection failed: '.$this->_last_error['message'], 500, 'Database Connection Error');
 			return FALSE;
 		}
 
@@ -252,6 +254,7 @@ class CI_DB_d1_driver extends CI_DB {
 
 			$this->_last_error = array('code' => $err_code, 'message' => $err_msg);
 			error_log('[D1] Query error ('.$err_code.'): '.$err_msg);
+			show_error('Cloudflare D1 query error ('.$err_code.'): '.$err_msg, 500, 'Database Query Error');
 			return FALSE;
 		}
 
